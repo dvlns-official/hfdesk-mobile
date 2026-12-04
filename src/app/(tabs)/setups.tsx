@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState, useCallback, useImperativeHandle, forwardRef } from "react";
 import {
   View,
   Text,
@@ -14,6 +14,8 @@ import {
 } from "react-native";
 import * as ImagePicker from "expo-image-picker";
 import { supabase } from "../../lib/supabase";
+
+export type SetupsHandle = { openForm: () => void };
 
 type Setup = {
   id: string;
@@ -62,7 +64,8 @@ function gradeStyle(key: string | null) {
 
 const PAGE = 20;
 
-export default function SetupsScreen() {
+const SetupsScreen = forwardRef<SetupsHandle>(function SetupsScreen(_, ref) {
+  useImperativeHandle(ref, () => ({ openForm: () => setShowForm(true) }));
   const [setups, setSetups] = useState<Setup[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -273,7 +276,7 @@ export default function SetupsScreen() {
           <Text className="mb-1.5 text-xs font-medium text-neutral-500">Symbol</Text>
           <TextInput
             className="mb-4 rounded-lg bg-neutral-900 px-4 py-3 text-neutral-100"
-            placeholder="EURUSD"
+            placeholder="e.g. Volatility 100, Step Index, V25"
             placeholderTextColor="#525252"
             autoCapitalize="characters"
             value={symbol}
@@ -391,4 +394,6 @@ export default function SetupsScreen() {
       />
     </View>
   );
-}
+});
+
+export default SetupsScreen;
