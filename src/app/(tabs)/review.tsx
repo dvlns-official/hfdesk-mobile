@@ -7,6 +7,7 @@ import {
   TouchableOpacity,
   ActivityIndicator,
 } from "react-native";
+import { Icon } from "../../components/Icon";
 import { supabase } from "../../lib/supabase";
 
 type ReviewPrompt = {
@@ -114,7 +115,7 @@ export default function ReviewScreen() {
             className="rounded-lg bg-neutral-900 px-3 py-2"
             onPress={() => setWeek(offsetWeek(week, -1))}
           >
-            <Text className="text-neutral-300">← Prev</Text>
+            <View className="flex-row items-center gap-1"><Icon name="chevronLeft" size={16} color="#d4d4d4" /><Text className="text-neutral-300">Prev</Text></View>
           </TouchableOpacity>
           <View className="items-center">
             <Text className="text-sm font-medium text-neutral-200">{weekLabel(week)}</Text>
@@ -129,7 +130,7 @@ export default function ReviewScreen() {
             onPress={() => !isThisWeek && setWeek(offsetWeek(week, 1))}
             disabled={isThisWeek}
           >
-            <Text className={isThisWeek ? "text-neutral-700" : "text-neutral-300"}>Next →</Text>
+            <View className="flex-row items-center gap-1"><Text className={isThisWeek ? "text-neutral-700" : "text-neutral-300"}>Next</Text><Icon name="chevronRight" size={16} color={isThisWeek ? "#404040" : "#d4d4d4"} /></View>
           </TouchableOpacity>
         </View>
 
@@ -138,7 +139,7 @@ export default function ReviewScreen() {
           <View className="mb-1.5 flex-row justify-between">
             <Text className="text-xs text-neutral-500">{answered} of {STATIC_PROMPTS.length} answered</Text>
             {answered === STATIC_PROMPTS.length && (
-              <Text className="text-xs text-emerald-400">Review complete ✓</Text>
+              <Text className="text-xs text-emerald-400">Review complete</Text>
             )}
           </View>
           <View className="h-1.5 overflow-hidden rounded-full bg-neutral-800">
@@ -181,7 +182,7 @@ export default function ReviewScreen() {
                       {isSaving && <Text className="text-xs text-neutral-600">Saving…</Text>}
                       {isSaved && !isSaving && <Text className="text-xs text-emerald-500">Saved</Text>}
                       {!isSaving && !isSaved && hasContent && (
-                        <Text className="text-xs text-neutral-700">✓</Text>
+                        <Icon name="check" size={12} color="#404040" />
                       )}
                     </View>
                   </View>

@@ -14,6 +14,7 @@ import {
 } from "react-native";
 import * as ImagePicker from "expo-image-picker";
 import { supabase } from "../../lib/supabase";
+import { Icon } from "../../components/Icon";
 
 export type SetupsHandle = { openForm: () => void };
 
@@ -61,6 +62,18 @@ function sessionStyle(key: string) {
 function gradeStyle(key: string | null) {
   return GRADES.find((g) => g.key === key)?.color ?? "bg-neutral-800 text-neutral-400";
 }
+
+// Deriv-first quick picks (synthetic indices first)
+const SYMBOL_PICKS = [
+  "Volatility 25",
+  "Volatility 75",
+  "Volatility 100",
+  "V25 (1s)",
+  "Step Index",
+  "Boom 1000",
+  "Crash 1000",
+  "Jump 50",
+];
 
 const PAGE = 20;
 
@@ -216,17 +229,17 @@ const SetupsScreen = forwardRef<SetupsHandle>(function SetupsScreen(_, ref) {
     const grStyle = gradeStyle(item.setup_quality).split(" ");
     const isConfirming = confirmDelete === item.id;
     return (
-      <View className="border-b border-neutral-900 py-4 px-4 flex-row gap-3">
+      <View className="mx-4 mt-3 flex-row gap-3 rounded-2xl border border-neutral-800 bg-neutral-900 p-3">
         {/* Thumbnail */}
         {item.screenshot_url ? (
           <Image
             source={{ uri: item.screenshot_url }}
-            className="h-16 w-16 rounded-lg bg-neutral-900"
+            className="h-16 w-16 rounded-xl bg-neutral-800"
             resizeMode="cover"
           />
         ) : (
-          <View className="h-16 w-16 items-center justify-center rounded-lg bg-neutral-900">
-            <Text className="text-2xl">📸</Text>
+          <View className="h-16 w-16 items-center justify-center rounded-xl bg-neutral-800">
+            <Icon name="camera" size={22} color="#525252" />
           </View>
         )}
         <View className="flex-1">
@@ -276,12 +289,26 @@ const SetupsScreen = forwardRef<SetupsHandle>(function SetupsScreen(_, ref) {
           <Text className="mb-1.5 text-xs font-medium text-neutral-500">Symbol</Text>
           <TextInput
             className="mb-4 rounded-lg bg-neutral-900 px-4 py-3 text-neutral-100"
-            placeholder="e.g. Volatility 100, Step Index, V25"
+            placeholder="Volatility 75, Step Index, Boom 1000…"
             placeholderTextColor="#525252"
             autoCapitalize="characters"
             value={symbol}
             onChangeText={(v) => setSymbol(v.toUpperCase())}
           />
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} className="mb-4 -mt-2" contentContainerStyle={{ gap: 8 }}>
+            {SYMBOL_PICKS.map((p) => {
+              const on = symbol === p.toUpperCase();
+              return (
+                <TouchableOpacity
+                  key={p}
+                  className={`rounded-full border px-3 py-1.5 ${on ? "border-neutral-100 bg-neutral-100" : "border-neutral-800 bg-neutral-900"}`}
+                  onPress={() => setSymbol(p.toUpperCase())}
+                >
+                  <Text className={`text-xs font-medium ${on ? "text-neutral-950" : "text-neutral-400"}`}>{p}</Text>
+                </TouchableOpacity>
+              );
+            })}
+          </ScrollView>
 
           <Text className="mb-1.5 text-xs font-medium text-neutral-500">Session</Text>
           <View className="mb-4 flex-row gap-2">
@@ -320,7 +347,7 @@ const SetupsScreen = forwardRef<SetupsHandle>(function SetupsScreen(_, ref) {
           <Text className="mb-1.5 text-xs font-medium text-neutral-500">Description</Text>
           <TextInput
             className="mb-4 rounded-lg bg-neutral-900 px-4 py-3 text-sm text-neutral-100"
-            placeholder="What's the setup?"
+            placeholder="e.g. V75 liquidity sweep into 15m order block, entered on CHoCH"
             placeholderTextColor="#525252"
             multiline
             numberOfLines={3}
@@ -362,12 +389,12 @@ const SetupsScreen = forwardRef<SetupsHandle>(function SetupsScreen(_, ref) {
         ListHeaderComponent={
           <View className="border-b border-neutral-800 px-4 pb-4 pt-12">
             <View className="flex-row items-center justify-between mb-2">
-              <Text className="text-xl font-bold text-neutral-100">Setups</Text>
+              <Text className="text-2xl font-bold text-neutral-100">Setups</Text>
               <TouchableOpacity
                 className="rounded-full bg-neutral-100 px-4 py-1.5"
                 onPress={() => setShowForm(true)}
               >
-                <Text className="text-sm font-semibold text-neutral-950">+ Log</Text>
+                <View className="flex-row items-center gap-1"><Icon name="add" size={14} color="#0a0a0a" /><Text className="text-sm font-semibold text-neutral-950">Log</Text></View>
               </TouchableOpacity>
             </View>
             <Text className="text-sm text-neutral-500">Screenshot and grade your setups.</Text>
@@ -380,7 +407,7 @@ const SetupsScreen = forwardRef<SetupsHandle>(function SetupsScreen(_, ref) {
             </View>
           ) : (
             <View className="items-center py-12">
-              <Text className="text-neutral-600">No setups logged yet</Text>
+              <Text className="text-neutral-500">No setups logged yet</Text><Text className="mt-1 text-xs text-neutral-700">Tap + to capture your first V75 or Step Index setup</Text>
             </View>
           )
         }

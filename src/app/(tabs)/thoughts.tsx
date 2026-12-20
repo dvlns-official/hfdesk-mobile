@@ -109,7 +109,7 @@ export default function ThoughtsScreen() {
     const tagStyle = item.tag ? TAG_COLORS[item.tag as Tag] : "bg-neutral-800 text-neutral-500";
     const isConfirming = confirmDelete === item.id;
     return (
-      <View className="border-b border-neutral-900 py-3 px-4">
+      <View className="mx-4 mt-3 rounded-2xl border border-neutral-800 bg-neutral-900 p-3.5">
         <Text className="text-sm text-neutral-200">{item.body}</Text>
         <View className="mt-2 flex-row items-center justify-between">
           <View className="flex-row items-center gap-2">
@@ -139,11 +139,11 @@ export default function ThoughtsScreen() {
       <View className="flex-1">
         {/* Header */}
         <View className="border-b border-neutral-800 px-4 pb-3 pt-12">
-          <Text className="mb-4 text-xl font-bold text-neutral-100">Thoughts</Text>
+          <Text className="mb-4 text-2xl font-bold text-neutral-100">Thoughts</Text>
           {/* Capture input */}
           <TextInput
-            className="rounded-lg bg-neutral-900 px-4 py-3 text-sm text-neutral-100"
-            placeholder="What's on your mind?"
+            className="rounded-2xl border border-neutral-800 bg-neutral-900 px-4 py-3 text-sm text-neutral-100"
+            placeholder="V75 kept sweeping highs before the drop. Note it…"
             placeholderTextColor="#525252"
             multiline
             value={body}

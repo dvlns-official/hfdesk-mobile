@@ -9,6 +9,7 @@ import {
   Alert,
   SectionList,
 } from "react-native";
+import { Icon } from "../../components/Icon";
 import { supabase } from "../../lib/supabase";
 
 type Rule = {
@@ -131,7 +132,7 @@ export default function RulesScreen() {
                   <Text className="text-xs text-neutral-500">
                     {ticked.size} / {activeRules.length} checked
                   </Text>
-                  {allTicked && <Text className="text-xs text-emerald-400">All done ✓</Text>}
+                  {allTicked && <Text className="text-xs text-emerald-400">All done</Text>}
                 </View>
                 <View className="h-1.5 overflow-hidden rounded-full bg-neutral-800">
                   <View
@@ -167,7 +168,7 @@ export default function RulesScreen() {
                 onPress={() => toggleTick(item.id)}
               >
                 <View className={`mt-0.5 h-5 w-5 rounded-full border-2 items-center justify-center ${checked ? "bg-emerald-500 border-emerald-500" : "border-neutral-700"}`}>
-                  {checked && <Text className="text-xs text-white font-bold">✓</Text>}
+                  {checked && <Icon name="check" size={12} color="#ffffff" />}
                 </View>
                 <View className="flex-1">
                   <Text className={`text-sm ${checked ? "line-through text-neutral-600" : "text-neutral-200"}`}>
