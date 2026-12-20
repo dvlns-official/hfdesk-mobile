@@ -11,6 +11,7 @@ import {
   Alert,
 } from "react-native";
 import { supabase } from "../../lib/supabase";
+import { Icon } from "../../components/Icon";
 
 type Trade = {
   id: number;
@@ -72,7 +73,7 @@ function formatDate(iso: string) {
 
 function StatCard({ label, value, sub }: { label: string; value: string; sub?: string }) {
   return (
-    <View className="flex-1 rounded-xl bg-neutral-900 p-4">
+    <View className="flex-1 rounded-2xl border border-neutral-800 bg-neutral-900 p-3.5">
       <Text className="text-xs text-neutral-500">{label}</Text>
       <Text className="mt-1 text-lg font-semibold text-neutral-100">{value}</Text>
       {sub ? <Text className="text-xs text-neutral-600">{sub}</Text> : null}
@@ -98,7 +99,7 @@ function TradeDetailModal({
         <View className="flex-row items-center justify-between border-b border-neutral-800 px-4 py-4">
           <Text className="text-lg font-semibold text-neutral-100">{trade.symbol}</Text>
           <TouchableOpacity onPress={onClose}>
-            <Text className="text-neutral-400">Close</Text>
+            <Icon name="close" size={20} color="#a3a3a3" />
           </TouchableOpacity>
         </View>
         <ScrollView className="flex-1 px-4 py-4" contentContainerStyle={{ gap: 16 }}>
@@ -163,15 +164,17 @@ function Row({ label, value }: { label: string; value: string }) {
 
 function TradeRow({ trade, onPress }: { trade: Trade; onPress: () => void }) {
   const pnlColor = (trade.pnl ?? 0) >= 0 ? "text-emerald-400" : "text-red-400";
-  const statusDot = trade.status === "open" ? "bg-amber-400" : "bg-neutral-700";
+  const isLong = trade.direction === "long";
 
   return (
     <TouchableOpacity
-      className="flex-row items-center justify-between border-b border-neutral-900 py-3"
+      className="mb-2.5 flex-row items-center justify-between rounded-2xl border border-neutral-800 bg-neutral-900 p-3.5"
       onPress={onPress}
     >
       <View className="flex-row items-center gap-3">
-        <View className={`h-2 w-2 rounded-full ${statusDot}`} />
+        <View className="h-10 w-10 items-center justify-center rounded-xl bg-neutral-800">
+          <Icon name={isLong ? "trendUp" : "trendDown"} size={18} color={isLong ? "#34d399" : "#f87171"} />
+        </View>
         <View>
           <Text className="font-semibold text-neutral-100">{trade.symbol}</Text>
           <Text className="text-xs text-neutral-500">{formatDate(trade.opened_at)}</Text>
@@ -181,7 +184,7 @@ function TradeRow({ trade, onPress }: { trade: Trade; onPress: () => void }) {
         {trade.pnl !== null ? (
           <Text className={`font-semibold ${pnlColor}`}>{formatPnl(trade.pnl)}</Text>
         ) : (
-          <Text className="text-sm text-neutral-600">open</Text>
+          <Text className="text-sm text-amber-400">open</Text>
         )}
         <Text className="text-xs capitalize text-neutral-600">{trade.direction}</Text>
       </View>
@@ -245,22 +248,23 @@ export default function DashboardScreen() {
         contentContainerStyle={{ paddingBottom: 20 }}
         ListHeaderComponent={
           <View className="px-4 pt-12">
-            <Text className="mb-6 text-xl font-bold text-neutral-100">Dashboard</Text>
+            <Text className="mb-5 text-2xl font-bold text-neutral-100">Dashboard</Text>
 
-            {/* Stats row 1 */}
-            <View className="mb-3 flex-row gap-3">
-              <StatCard
-                label="Total P&L"
-                value={formatPnl(stats.totalPnl)}
-                sub={`${stats.totalTrades} closed trades`}
-              />
-              <StatCard
-                label="Win rate"
-                value={`${stats.winRate.toFixed(0)}%`}
-              />
+            {/* Hero P&L */}
+            <View className="mb-3 rounded-3xl border border-neutral-800 bg-neutral-900 p-5">
+              <View className="flex-row items-center justify-between">
+                <Text className="text-xs font-medium uppercase tracking-wider text-neutral-500">Total P&L</Text>
+                <Icon name={stats.totalPnl >= 0 ? "trendUp" : "trendDown"} size={18} color={stats.totalPnl >= 0 ? "#34d399" : "#f87171"} />
+              </View>
+              <Text className={`mt-2 text-4xl font-bold ${stats.totalPnl >= 0 ? "text-emerald-400" : "text-red-400"}`}>
+                {formatPnl(stats.totalPnl)}
+              </Text>
+              <Text className="mt-1 text-xs text-neutral-500">{stats.totalTrades} closed trades</Text>
             </View>
-            {/* Stats row 2 */}
+
+            {/* Secondary stats */}
             <View className="mb-6 flex-row gap-3">
+              <StatCard label="Win rate" value={`${stats.winRate.toFixed(0)}%`} />
               <StatCard label="Avg win" value={formatPnl(stats.avgWin)} />
               <StatCard label="Avg loss" value={formatPnl(stats.avgLoss)} />
             </View>
@@ -268,14 +272,14 @@ export default function DashboardScreen() {
             {/* Open trades */}
             {openTrades.length > 0 && (
               <View className="mb-6">
-                <Text className="mb-3 text-sm font-medium text-amber-400">Open positions</Text>
+                <Text className="mb-3 text-xs font-medium uppercase tracking-wider text-amber-400">Open positions</Text>
                 {openTrades.map((t) => (
                   <TradeRow key={t.id} trade={t} onPress={() => openTrade(t)} />
                 ))}
               </View>
             )}
 
-            <Text className="mb-3 text-sm font-medium text-neutral-500">Recent closed</Text>
+            <Text className="mb-3 text-xs font-medium uppercase tracking-wider text-neutral-500">Recent closed</Text>
           </View>
         }
         renderItem={({ item }) => (
@@ -285,7 +289,7 @@ export default function DashboardScreen() {
         )}
         ListEmptyComponent={
           <View className="px-4 py-8 items-center">
-            <Text className="text-neutral-600">No closed trades yet</Text>
+            <Text className="text-neutral-500">No closed trades yet</Text>
           </View>
         }
       />
