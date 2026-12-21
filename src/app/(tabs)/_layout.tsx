@@ -6,11 +6,13 @@ import {
   Animated,
   Dimensions,
   Pressable,
+  Modal,
   StyleSheet,
   StatusBar,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Icon, type IconName } from "../../components/Icon";
+import { LogTradeModal } from "../../components/LogTradeModal";
 
 import DashboardScreen from "./dashboard";
 import SetupScreen, { type SetupsHandle } from "./setups";
@@ -66,6 +68,9 @@ export default function TabsLayout() {
   const [active, setActive] = useState<Screen>("dashboard");
   const [drawerOpen, setDrawerOpen] = useState(false);
   const setupsRef = useRef<SetupsHandle>(null);
+  const [sheetOpen, setSheetOpen] = useState(false);
+  const [tradeOpen, setTradeOpen] = useState(false);
+  const [dashKey, setDashKey] = useState(0);
 
   const drawerX = useRef(new Animated.Value(-DRAWER_WIDTH)).current;
   const overlay = useRef(new Animated.Value(0)).current;
@@ -90,13 +95,19 @@ export default function TabsLayout() {
     closeDrawer();
   }
 
-  function handleFAB() {
+  function chooseSetup() {
+    setSheetOpen(false);
     if (active === "setups") {
       setupsRef.current?.openForm();
     } else {
       setActive("setups");
       setTimeout(() => setupsRef.current?.openForm(), 120);
     }
+  }
+
+  function chooseTrade() {
+    setSheetOpen(false);
+    setTradeOpen(true);
   }
 
   const BAR_HEIGHT = 64;
@@ -107,7 +118,7 @@ export default function TabsLayout() {
       <StatusBar barStyle="light-content" />
 
       <View style={{ flex: 1, paddingBottom: BAR_HEIGHT + BAR_BOTTOM + 8 }}>
-        {active === "dashboard" && <DashboardScreen />}
+        {active === "dashboard" && <DashboardScreen key={dashKey} />}
         {active === "setups" && <SetupScreen ref={setupsRef} />}
         {active === "thoughts" && <ThoughtsScreen />}
         {active === "review" && <ReviewScreen />}
@@ -183,7 +194,7 @@ export default function TabsLayout() {
         />
 
         <View style={styles.fabSlot}>
-          <TouchableOpacity style={styles.fab} onPress={handleFAB} activeOpacity={0.85}>
+          <TouchableOpacity style={styles.fab} onPress={() => setSheetOpen(true)} activeOpacity={0.85}>
             <Icon name="add" size={28} color="#0a0a0a" />
           </TouchableOpacity>
         </View>
@@ -201,6 +212,41 @@ export default function TabsLayout() {
           onPress={() => setActive("rules")}
         />
       </View>
+
+      <Modal visible={sheetOpen} transparent animationType="fade" onRequestClose={() => setSheetOpen(false)}>
+        <Pressable style={styles.sheetBackdrop} onPress={() => setSheetOpen(false)}>
+          <View style={[styles.sheet, { paddingBottom: insets.bottom + 16 }]}>
+            <View style={styles.sheetGrab} />
+            <TouchableOpacity style={styles.sheetItem} onPress={chooseTrade} activeOpacity={0.7}>
+              <View style={styles.sheetIcon}>
+                <Icon name="trendUp" size={20} color={C.text} />
+              </View>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.sheetLabel}>Log trade</Text>
+                <Text style={styles.sheetDesc}>Entry, exit, lots and result</Text>
+              </View>
+            </TouchableOpacity>
+            <TouchableOpacity style={styles.sheetItem} onPress={chooseSetup} activeOpacity={0.7}>
+              <View style={styles.sheetIcon}>
+                <Icon name="camera" size={20} color={C.text} />
+              </View>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.sheetLabel}>Log setup</Text>
+                <Text style={styles.sheetDesc}>Screenshot and grade a setup</Text>
+              </View>
+            </TouchableOpacity>
+          </View>
+        </Pressable>
+      </Modal>
+
+      <LogTradeModal
+        visible={tradeOpen}
+        onClose={() => setTradeOpen(false)}
+        onSaved={() => {
+          setActive("dashboard");
+          setDashKey((k) => k + 1);
+        }}
+      />
     </View>
   );
 }
@@ -287,6 +333,22 @@ const styles = StyleSheet.create({
   tabLabelOn: { color: C.text },
   tabDot: { width: 4, height: 4, borderRadius: 2, backgroundColor: "transparent" },
   tabDotOn: { backgroundColor: C.text },
+
+  sheetBackdrop: { flex: 1, backgroundColor: "rgba(0,0,0,0.6)", justifyContent: "flex-end" },
+  sheet: {
+    backgroundColor: "#141414",
+    borderTopLeftRadius: 28,
+    borderTopRightRadius: 28,
+    paddingHorizontal: 16,
+    paddingTop: 10,
+    borderWidth: 1,
+    borderColor: C.border,
+  },
+  sheetGrab: { alignSelf: "center", width: 40, height: 4, borderRadius: 2, backgroundColor: "#333", marginBottom: 12 },
+  sheetItem: { flexDirection: "row", alignItems: "center", gap: 14, paddingVertical: 14, paddingHorizontal: 8 },
+  sheetIcon: { width: 46, height: 46, borderRadius: 14, backgroundColor: C.surfaceHi, alignItems: "center", justifyContent: "center" },
+  sheetLabel: { color: C.text, fontSize: 16, fontWeight: "600" },
+  sheetDesc: { color: C.dim, fontSize: 12, marginTop: 2 },
 
   fabSlot: { flex: 1, alignItems: "center", justifyContent: "center" },
   fab: {
