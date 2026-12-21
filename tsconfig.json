@@ -8,6 +8,8 @@
     "**/*.tsx",
     ".expo/types/**/*.d.ts",
     "nativewind-env.d.ts",
-    "global.d.ts"
+    "global.d.ts",
+    ".expo/types/**/*.ts",
+    "expo-env.d.ts"
   ]
 }
